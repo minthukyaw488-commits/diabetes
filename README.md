@@ -54,9 +54,16 @@ python build_db.py          # 3개 테이블 생성 + CSV 적재 + 검증 (SQL D
 
 ### 2) 분석 · 모델링 (2단계)
 ```bash
-python s2_pipeline.py       # DB연동 → 데이터(2테이블 JOIN) → 전처리 → RF/XGB 튜닝 → 암호화 저장
+python s2_pipeline.py       # DB연동 → 데이터(2테이블 JOIN) → 검증 → 전처리 → RF/XGB 튜닝 → 암호화 저장
 python s2_load_predict.py   # 저장한 암호화 모델 불러와 예측
 ```
+
+### 3) 예측 결과 DB 저장 (3단계 시연)
+```bash
+python s3_predict_save.py   # 모델 로딩 → Test Data 하나씩 예측 → ANALYSIS_RESULT 에 저장
+```
+> 연결은 전부 `db_connection.py`(환경변수)로 통일 — 코드에 비밀번호 없음.
+> 모듈 구성: `db_connection` · `data_retrieval` · `data_validation` · `preprocessing`
 
 ---
 
@@ -92,7 +99,10 @@ python s2_load_predict.py   # 저장한 암호화 모델 불러와 예측
 | `build_db.py` | **DB 구축 + 적재** (파이썬, csv 모듈 — pandas 불필요) |
 | `create_tables_final.sql` | DB 구축 (SQL Developer용) |
 | `s2_pipeline.py` | **2단계 전체 파이프라인** (DB연동~모델 저장) |
+| `db_connection.py` · `data_retrieval.py` · `data_validation.py` · `preprocessing.py` | 2·3단계 공용 모듈 (연결·수집·검증·전처리) |
 | `s2_load_predict.py` | 암호화 모델 불러와 예측 |
+| `s3_predict_save.py` | **3단계 시연** — 예측 결과를 ANALYSIS_RESULT 에 저장 |
+| `.env.example` · `requirements.txt` | 환경변수 템플릿 · 의존성 |
 | `make_s2_charts.py` | 발표용 차트 생성 (모델비교·혼동행렬·변수중요도) |
 | `er_diagram.html` / `summary_report.pdf` | ER 다이어그램 · 핵심 요약 |
 | `diabetes_project_stage2.pptx` | 2단계 발표자료 (10장) |
